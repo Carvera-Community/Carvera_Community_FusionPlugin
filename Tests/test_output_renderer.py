@@ -77,3 +77,40 @@ def test_renderer_refuses_to_overwrite_before_writing(tmp_path):
         renderer.render_output_files((plan,), overwrite_files=False)
 
     assert path.read_text() == "existing"
+
+
+def test_renderer_asks_about_collision_and_continues_after_decline(tmp_path):
+    existing_path = tmp_path / "existing.nc"
+    existing_path.write_text("existing")
+    new_path = tmp_path / "new.nc"
+    plans = (
+        ResultFilePlan((0,), (), (), path=existing_path),
+        ResultFilePlan((1,), (), (), path=new_path),
+    )
+    prompted = []
+
+    written = renderer.render_output_files(
+        plans,
+        overwrite_files=False,
+        confirm_overwrite=lambda path: prompted.append(path) or False,
+    )
+
+    assert prompted == [existing_path]
+    assert written == (new_path,)
+    assert existing_path.read_text() == "existing"
+    assert new_path.read_text() == ""
+
+
+def test_renderer_overwrites_collision_after_confirmation(tmp_path):
+    path = tmp_path / "job.nc"
+    path.write_text("existing")
+    plan = ResultFilePlan((0,), (), (), path=path)
+
+    written = renderer.render_output_files(
+        (plan,),
+        overwrite_files=False,
+        confirm_overwrite=lambda _path: True,
+    )
+
+    assert written == (path,)
+    assert path.read_text() == ""

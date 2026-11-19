@@ -35,6 +35,7 @@ from ..setups.setups_context import SetupsContext
 
 from .layout.layout import PostDialogLayout
 from .event_registry import EventRegistry
+from .overwrite_confirmation import create_overwrite_confirmation
 from .state import can_process
 
 class PostDialog(PostDialogLayout):
@@ -260,9 +261,22 @@ class PostDialog(PostDialogLayout):
         try:
             # Create a temporary folder to prepare all files in
             if Programs.Current is not None:
+                confirm_overwrite = create_overwrite_confirmation(ui)
+
+                if not Programs.Current.confirm_output_before_processing(
+                    cls._ctx,
+                    confirm_overwrite,
+                ):
+                    Utils.log(
+                        'PostDialog: User kept the existing single output file; '
+                        'post processing was skipped.',
+                        LogLevels.InfoLogLevel,
+                    )
+                    return
+
                 with tempfile.TemporaryDirectory() as tmpdir:
                     Programs.Current.process(cls._ctx, Path(tmpdir))
-                    Programs.Current.write_output(cls._ctx)
+                    Programs.Current.write_output(cls._ctx, confirm_overwrite)
         except FileExistsError as e:
             Utils.log(f'PostDialog: {str(e)}', LogLevels.ErrorLogLevel)
             ui.messageBox(str(e), "File already exists!", cast(MessageBoxButtonTypes, MessageBoxButtonTypes.OKButtonType), cast(MessageBoxIconTypes, MessageBoxIconTypes.CriticalIconType))
