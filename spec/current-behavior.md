@@ -264,10 +264,10 @@ The following items describe current source behavior that should not silently be
 
 ## 14. Maintainability boundaries
 
-- **MCB-150 — Source-observed working tree:** Core modules shall import on the host without the Autodesk runtime. Top-level `adsk` imports are restricted to Fusion adapters and dialog/UI modules.
-- **MCB-151 — Source-observed working tree:** Program, setup, operation, and context-facing domain properties use snake_case; raw Autodesk camelCase members remain isolated at adapter and snapshot boundaries.
-- **MCB-152 — Source-observed working tree:** Stable Fusion command input IDs are protected by an architecture regression test.
-- **MCB-153 — Source-observed working tree:** Setup table state is calculated separately from Fusion control mutation, and output grouping/safety controls are built by a focused layout section.
+- **MCB-146 — Source-observed working tree:** Core modules shall import on the host without the Autodesk runtime. Top-level `adsk` imports are restricted to Fusion adapters and dialog/UI modules.
+- **MCB-147 — Source-observed working tree:** Program, setup, operation, and context-facing domain properties use snake_case; raw Autodesk camelCase members remain isolated at adapter and snapshot boundaries.
+- **MCB-148 — Source-observed working tree:** Stable Fusion command input IDs are protected by an architecture regression test.
+- **MCB-149 — Source-observed working tree:** Setup table state is calculated separately from Fusion control mutation, and output grouping/safety controls are built by a focused layout section.
 
 ## 14. Refactoring constraints
 
