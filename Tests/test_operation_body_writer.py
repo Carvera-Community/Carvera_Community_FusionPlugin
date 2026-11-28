@@ -1,6 +1,8 @@
 from io import StringIO
 from pathlib import Path
 
+import pytest
+
 from addin_import import import_addin_module
 
 
@@ -126,6 +128,232 @@ def test_write_body_removes_shrink_even_when_operation_was_marked_final(tmp_path
     )
 
     assert output == "T1 M6\nG1 X10\n"
+
+
+def test_write_body_retracts_and_rotates_back_when_a_axis_is_not_at_setup_angle(tmp_path):
+    output = write_operation_body(
+        tmp_path,
+        "T1 M6\nG0 A0\nG1 X10\nM30\n",
+        body_start=0,
+        tail_start=3,
+        rotationLine=1,
+        aAngle=334.286,
+        setupAngle=55.714,
+    )
+
+    assert output == (
+        "T1 M6\n"
+        "(Rotating a-axis between setups)\n"
+        "G90 G53 G0 Z-3 Y-100\n"
+        "G90 G54 G0 A55.714\n"
+        "G1 X10\n"
+    )
+
+
+def test_write_body_offsets_pattern_angles_by_setup_angle(tmp_path):
+    output = write_operation_body(
+        tmp_path,
+        "T1 M6\nG92.4 A120 R0 (shrink)\nG0 A120.\nG1 X10 Z3 A11 F300\nM30\n",
+        body_start=0,
+        tail_start=4,
+        setupAngle=55.714,
+    )
+
+    assert output == (
+        "T1 M6\nG92.4 A175.714 R0 (shrink)\nG0 A175.714\nG1 X10 Z3 A66.714 F300\n"
+    )
+
+
+def test_write_body_strips_rotation_when_a_axis_is_a_whole_number_of_turns_away(tmp_path):
+    output = write_operation_body(
+        tmp_path,
+        "T1 M6\nG0 A0\nG1 X10\nM30\n",
+        body_start=0,
+        tail_start=3,
+        rotationLine=1,
+        aAngle=720.0,
+    )
+
+    assert output == "T1 M6\nG1 X10\n"
+
+
+def test_write_body_strips_rotation_in_later_operation_of_rotated_setup(tmp_path):
+    source = tmp_path / "operation.nc"
+    source.write_text("T1 M6\nG0 A0\nG1 X10\nM30\n", encoding="utf-8")
+    first = OperationContext(0)
+    second = OperationContext(1)
+    for context in (first, second):
+        context.tempFilePath = source
+        context.bodyStartLine = 0
+        context.tailStartLine = 3
+        context.rotationLine = 1
+    first.rotationAngle = 30.0
+    write_body(first, StringIO(), writer_settings())
+    second.aAngle = first.aAngle
+
+    output = StringIO()
+    write_body(second, output, writer_settings())
+
+    assert output.getvalue() == "T1 M6\nG1 X10\n"
+
+
+@pytest.mark.parametrize("angle", [359.9995, 720.0004, -0.0002])
+def test_write_body_treats_angles_within_tolerance_of_a_whole_turn_as_at_setup_angle(tmp_path, angle):
+    output = write_operation_body(
+        tmp_path,
+        "T1 M6\nG0 A0\nG1 X10\nM30\n",
+        body_start=0,
+        tail_start=3,
+        rotationLine=1,
+        aAngle=angle,
+    )
+
+    assert output == "T1 M6\nG1 X10\n"
+
+
+def test_write_body_rotates_back_just_outside_the_whole_turn_tolerance(tmp_path):
+    output = write_operation_body(
+        tmp_path,
+        "T1 M6\nG0 A0\nG1 X10\nM30\n",
+        body_start=0,
+        tail_start=3,
+        rotationLine=1,
+        aAngle=359.998,
+    )
+
+    assert "G90 G54 G0 A0\n" in output
+
+
+@pytest.mark.parametrize(
+    ("angle", "expected"),
+    [(180.0, "180"), (55.714, "55.714"), (12.5, "12.5"), (-0.0001, "0"), (-30.0, "-30")],
+)
+def test_format_angle_drops_trailing_zeroes_and_decimal_point(angle, expected):
+    assert body_writer.format_angle(angle) == expected
+
+
+def test_write_body_offsets_pattern_angles_without_trailing_decimal_point(tmp_path):
+    output = write_operation_body(
+        tmp_path,
+        "T1 M6\nG0 A120.\nG1 X10\nM30\n",
+        body_start=0,
+        tail_start=3,
+        setupAngle=60.0,
+    )
+
+    assert output == "T1 M6\nG0 A180\nG1 X10\n"
+
+
+def test_write_body_strips_later_rotation_in_operation_when_a_is_at_setup_angle(tmp_path):
+    output = write_operation_body(
+        tmp_path,
+        "T1 M6\nG0 A0\nG1 X1\nG0 A0\nG1 X2\nM30\n",
+        body_start=0,
+        tail_start=5,
+        rotationLine=1,
+    )
+
+    assert output == "T1 M6\nG1 X1\nG1 X2\n"
+
+
+def test_write_body_keeps_later_rotation_in_operation_after_a_pattern_instance(tmp_path):
+    output = write_operation_body(
+        tmp_path,
+        "T1 M6\nG0 A0\nG1 X1\nG0 A180.\nG1 X2\nG0 A0\nG1 X3\nM30\n",
+        body_start=0,
+        tail_start=7,
+        rotationLine=1,
+    )
+
+    assert output == "T1 M6\nG1 X1\nG0 A180.\nG1 X2\nG0 A0\nG1 X3\n"
+
+
+def test_write_body_shifts_later_rotation_in_operation_of_a_rotated_setup(tmp_path):
+    output = write_operation_body(
+        tmp_path,
+        "T1 M6\nG0 A0\nG1 X1\nG0 A180.\nG1 X2\nG0 A0\nG1 X3\nM30\n",
+        body_start=0,
+        tail_start=7,
+        rotationLine=1,
+        rotationAngle=55.714,
+        setupAngle=55.714,
+    )
+
+    assert output == (
+        "T1 M6\n"
+        "(Rotating a-axis between setups)\n"
+        "G90 G53 G0 Z-3 Y-100\n"
+        "G90 G54 G0 A55.714\n"
+        "G1 X1\nG0 A235.714\nG1 X2\nG0 A55.714\nG1 X3\n"
+    )
+
+
+ASYMMETRIC_PATTERN = (
+    "T1 M6\nG0 A0\nG1 X1\nG0 A30.\nG1 X2\nG0 A100.\nG1 X3\nG0 A250.\nG1 X4\nM30\n"
+)
+
+
+def test_write_body_keeps_asymmetric_pattern_angles_in_unrotated_setup(tmp_path):
+    source = tmp_path / "operation.nc"
+    source.write_text(ASYMMETRIC_PATTERN, encoding="utf-8")
+    context = OperationContext(0)
+    context.tempFilePath = source
+    context.bodyStartLine = 0
+    context.tailStartLine = 9
+    context.rotationLine = 1
+    context.preserveRotation = True
+
+    output = StringIO()
+    write_body(context, output, writer_settings())
+
+    assert output.getvalue() == (
+        "T1 M6\nG0 A0\nG1 X1\nG0 A30.\nG1 X2\nG0 A100.\nG1 X3\nG0 A250.\nG1 X4\n"
+    )
+    assert context.aAngle == 250.0
+
+
+def test_write_body_shifts_asymmetric_pattern_angles_in_rotated_setup(tmp_path):
+    source = tmp_path / "operation.nc"
+    source.write_text(ASYMMETRIC_PATTERN, encoding="utf-8")
+    context = OperationContext(0)
+    context.tempFilePath = source
+    context.bodyStartLine = 0
+    context.tailStartLine = 9
+    context.rotationLine = 1
+    context.rotationAngle = 55.714
+    context.setupAngle = 55.714
+
+    output = StringIO()
+    write_body(context, output, writer_settings())
+
+    assert output.getvalue() == (
+        "T1 M6\n"
+        "(Rotating a-axis between setups)\n"
+        "G90 G53 G0 Z-3 Y-100\n"
+        "G90 G54 G0 A55.714\n"
+        "G1 X1\nG0 A85.714\nG1 X2\nG0 A155.714\nG1 X3\nG0 A305.714\nG1 X4\n"
+    )
+    assert context.aAngle == 250.0
+
+
+def test_write_body_resets_to_setup_angle_after_asymmetric_pattern_in_rotated_setup(tmp_path):
+    output = write_operation_body(
+        tmp_path,
+        "T2 M6\nG0 A0\nG1 X10\nM30\n",
+        body_start=0,
+        tail_start=3,
+        rotationLine=1,
+        aAngle=250.0,
+        setupAngle=55.714,
+    )
+
+    assert output == (
+        "T2 M6\n"
+        "(Rotating a-axis between setups)\n"
+        "G90 G53 G0 Z-3 Y-100\n"
+        "G90 G54 G0 A55.714\n"
+        "G1 X10\n"
+    )
 
 
 def test_write_body_replaces_rotation_with_safe_retraction(tmp_path):
