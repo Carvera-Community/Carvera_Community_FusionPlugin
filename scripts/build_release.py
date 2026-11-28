@@ -13,8 +13,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 
-ADDIN_FOLDER = "Makera Community"
-ARCHIVE_PREFIX = "Makera-Community-Fusion-Plugin-v"
+ADDIN_FOLDER = "Carvera Community"
+ARCHIVE_PREFIX = "Carvera-Community-Fusion-Plugin-v"
 RAW_CONTENT_ROOT = (
     "https://raw.githubusercontent.com/"
     "Carvera-Community/Carvera_Community_FusionPlugin"
@@ -27,9 +27,9 @@ SEMVER = re.compile(
     r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$"
 )
 ROOT_FILES = (
-    "Makera Community.py",
-    "Makera Community.manifest",
-    "Makera Community.svg",
+    "Carvera Community.py",
+    "Carvera Community.manifest",
+    "Carvera Community.svg",
     "config.py",
     "README.md",
 )
@@ -110,7 +110,7 @@ def stamp_config(path: Path, version: str) -> None:
 
 def read_stamped_versions(addin_dir: Path) -> tuple[str, str]:
     manifest = json.loads(
-        (addin_dir / "Makera Community.manifest").read_text(encoding="utf-8")
+        (addin_dir / "Carvera Community.manifest").read_text(encoding="utf-8")
     )
     config = (addin_dir / "config.py").read_text(encoding="utf-8")
     match = re.search(
@@ -195,7 +195,7 @@ def build_release(
     addin_dir.mkdir(parents=True)
 
     copy_runtime_files(project_root, addin_dir)
-    stamp_manifest(addin_dir / "Makera Community.manifest", version)
+    stamp_manifest(addin_dir / "Carvera Community.manifest", version)
     stamp_config(addin_dir / "config.py", version)
     rewrite_readme_images(addin_dir / "README.md", source_revision)
 

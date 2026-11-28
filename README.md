@@ -1,9 +1,9 @@
-# Makera Community Fusion Plugin
+# Carvera Community Fusion Plugin
 
-The Autodesk Fusion plugin created by the Makera Community
+The Autodesk Fusion plugin created by the Carvera Community
 
 ## Overview
-This repository contains the Autodesk Fusion add-in by the Makera Community. It allows you to do post post-processing of the g-code that the community post-processor generates.
+This repository contains the Autodesk Fusion add-in by the Carvera Community. It allows you to do post post-processing of the g-code that the community post-processor generates.
 
 ## Features
 - It takes each operation and outputs either one file per operation, per setup, per setup and tool or one single file. 
@@ -18,19 +18,19 @@ This plugin was heavily inspired by Tim Patersons [PostProcessAll](https://githu
 
 ## Requirements
 - Autodesk Fusion (Personal Edition)
-- [Makera post-processor](https://github.com/Carvera-Community/Carvera_Community_Profiles/tree/main/CAM_Post_Processors) (or a post-processor for your CNC-machine)
+- [Carvera Community post-processor](https://github.com/Carvera-Community/Carvera_Community_Profiles/tree/main/CAM_Post_Processors) (or a post-processor for your CNC-machine)
 
 ## Installation
 Install a published release rather than cloning the development repository:
 
 1. Open the [latest release](https://github.com/Carvera-Community/Carvera_Community_FusionPlugin/releases/latest).
-2. Download `Makera-Community-Fusion-Plugin-vX.Y.Z.zip` from the release's
+2. Download `Carvera-Community-Fusion-Plugin-vX.Y.Z.zip` from the release's
    **Assets** section. Do not download GitHub's automatically generated source
    archive.
 3. Extract the archive to a permanent folder. Do not run the add-in directly
    from the downloaded archive or a temporary extraction directory.
 4. Confirm that the extracted add-in folder contains
-   `Makera Community.manifest`.
+   `Carvera Community.manifest`.
 
 Then follow Fusion's normal procedure for installing a local add-in:
 
@@ -46,7 +46,7 @@ Then follow Fusion's normal procedure for installing a local add-in:
 <img src="resources/readme/installation/step4.png">
 
 4. Choose 'Script or add-in from device' and select the extracted folder that
-   contains the `Makera Community.manifest` file.
+   contains the `Carvera Community.manifest` file.
 
 <img src="resources/readme/installation/step5.png">
 
@@ -195,7 +195,7 @@ git push -u origin dev
 ```
 
 ## Project Structure (key files)
-- `Makera Community.py` – main add-in entry point
+- `Carvera Community.py` – main add-in entry point
 - `config.py` – global configuration
 - `commands/` – base folder for all add-ons to Fusion
 - `commands/postProcessor` - The post post-processor

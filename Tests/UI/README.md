@@ -1,6 +1,6 @@
 # Fusion UI acceptance tests
 
-This directory contains the acceptance-test library for the Makera Community
+This directory contains the acceptance-test library for the Carvera Community
 Fusion add-in. These tests are deliberately separate from the host-side pytest
 suite: a passing host suite does not prove that Fusion rendered the dialog,
 delivered input events, called the Autodesk API, or generated the expected NC
@@ -31,7 +31,7 @@ pretend that host-side execution is Fusion acceptance.
 ## Execution protocol
 
 1. Start Fusion and open the fixture named by the scenario.
-2. Reload the Makera Community add-in after source changes. Reopening only the
+2. Reload the Carvera Community add-in after source changes. Reopening only the
    command dialog does not reload imported Python modules.
 3. Run `show` for the chosen scenario and perform its semantic UI steps.
 4. Use a unique output directory or filename. Never enable folder clearing in a

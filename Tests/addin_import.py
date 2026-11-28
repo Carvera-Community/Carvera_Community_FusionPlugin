@@ -4,7 +4,7 @@ import sys
 import types
 
 
-_PACKAGE_NAME = "_makera_community_addin"
+_PACKAGE_NAME = "_carvera_community_addin"
 _REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 
 

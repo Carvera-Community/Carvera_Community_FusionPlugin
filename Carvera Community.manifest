@@ -1,7 +1,7 @@
 {
 	"autodeskProduct":	"Fusion",
 	"type":	"addin",
-	"author":	"Makera Community",
+	"author":	"Carvera Community",
 	"description":	{
 		"":	"A plug-in for the Makera family of CNC mills."
 	},
@@ -9,5 +9,5 @@
 	"runOnStartup":	false,
 	"supportedOS":	"windows|mac",
 	"editEnabled":	true,
-	"iconFilename":	"Makera Community.svg"
+	"iconFilename":	"Carvera Community.svg"
 }
