@@ -13,6 +13,18 @@ def _find_a_word(line: str) -> re.Match[str] | None:
     """Find the A word in the code part of a line, wherever it sits among the other words."""
     return _A_WORD_RE.search(line.split("(", 1)[0])
 
+_WHOLE_TURN_TOLERANCE = 1e-3  # Degrees; well below the 0.001 resolution angles are written with
+
+def _is_whole_turn(angle: float) -> bool:
+    """True when the angle is a whole number of turns from 0, allowing for floating-point error."""
+    offset = angle % 360.0
+    return min(offset, 360.0 - offset) < _WHOLE_TURN_TOLERANCE
+
+def format_angle(angle: float) -> str:
+    """Format an angle with up to three decimals, without trailing zeroes or a trailing decimal point."""
+    text = f"{angle:.3f}".rstrip("0").rstrip(".")
+    return "0" if text == "-0" else text
+
 @dataclass(frozen=True)
 class BodyWriterSettings:
     safeYRetraction: bool
@@ -65,7 +77,12 @@ def write_body(
                             # Special handling of A-axis rotation moves.
                             # Operations are generated one by one, so the generated
                             # rotation is always to the setup angle (A0).
-                            return row != analysis.rotation_line or _handle_rotation()
+                            if row == analysis.rotation_line:
+                                return _handle_rotation()
+                            # A later G0 A0 in the same operation (e.g. a pattern ordered by
+                            # operation starting its next round) is only redundant when A is
+                            # already at the setup angle. Otherwise keep it, shifted below.
+                            return _is_whole_turn(ctx.aAngle)
                         elif float(gCode) == 92.4:
                             if lineMatch.group("R") is not None:
                                 # The post processor puts the program shrink in the
@@ -82,7 +99,7 @@ def write_body(
             ctx.write_line(fileHandle, "G90 G53 G0 Z-3 Y{yRetraction}".format(yRetraction = settings.yRetractionCoordinate))
         else:
             ctx.write_line(fileHandle, "G90 G53 G0 Z-3")
-        ctx.write_line(fileHandle, "G90 G54 G0 A{angle}".format(angle = f"{angle:.3f}".rstrip("0").rstrip(".")))
+        ctx.write_line(fileHandle, f"G90 G54 G0 A{format_angle(angle)}")
         ctx.aAngle = 0.0 # The generated moves treat the setup angle as A0
 
     def _handle_rotation() -> bool:
@@ -90,7 +107,7 @@ def write_body(
             return False
         if ctx.rotationAngle is not None: # Write our own rotation code based on the provided rotation angle
             _write_rotation(ctx.rotationAngle)
-        elif ctx.aAngle % 360 != 0.0: # An earlier operation left the A axis away from the setup angle (e.g. a pattern), so rotate back.
+        elif not _is_whole_turn(ctx.aAngle): # An earlier operation left the A axis away from the setup angle (e.g. a pattern), so rotate back.
             _write_rotation(ctx.setupAngle)
         return True
 
@@ -143,7 +160,7 @@ def write_body(
                     ctx.aAngle = float(aWord.group(1))
                     if ctx.setupAngle != 0.0: # The generated A moves are relative to the setup angle, so shift them onto it.
                         start, end = aWord.span(1)
-                        line = line[:start] + f"{ctx.aAngle + ctx.setupAngle:.3f}".rstrip("0") + line[end:]
+                        line = line[:start] + format_angle(ctx.aAngle + ctx.setupAngle) + line[end:]
                 ctx.write(fileHandle, line)
 
             line = operationFile.readline()

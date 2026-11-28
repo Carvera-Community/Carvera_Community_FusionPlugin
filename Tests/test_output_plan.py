@@ -206,3 +206,69 @@ def test_duplicate_operation_paths_are_rejected_before_rendering(tmp_path):
             full_settings(Constants.OperationsGroupings.PER_OPERATION),
             lambda name: name,
         )
+
+
+@pytest.mark.parametrize(
+    "grouping",
+    [
+        Constants.OperationsGroupings.PER_OPERATION,
+        Constants.OperationsGroupings.SETUP_AND_TOOL,
+    ],
+)
+def test_every_split_file_of_a_rotated_setup_rotates_to_the_setup_angle(tmp_path, grouping):
+    operations = [FullOperation("rough", 1), FullOperation("finish", 2)]
+    for index, operation in enumerate(operations):
+        operation.index = index
+    setups = [
+        FullSetup(0, "Top", tmp_path, [FullOperation("face", 3)]),
+        FullSetup(1, "Side", tmp_path, operations, angle=45),
+    ]
+    setups[0].ctx.operations._items[0].index = 0
+    context = SimpleNamespace(selected=setups, file_name="job")
+
+    plans = module.plan_output_files(
+        context, full_settings(grouping, rotateAAxis=True), lambda name: name
+    )
+
+    starts = [plan.bodies[0] for plan in plans]
+    assert [body.setup_angle for body in starts] == [0.0, 45, 45]
+    assert [body.rotation_angle for body in starts] == [None, 45, 45]
+    assert [body.preserve_rotation for body in starts] == [True, False, False]
+
+
+def test_every_split_file_of_an_unrotated_setup_keeps_its_native_rotation(tmp_path):
+    operations = [FullOperation("rough", 1), FullOperation("finish", 2)]
+    for index, operation in enumerate(operations):
+        operation.index = index
+    context = SimpleNamespace(
+        selected=[FullSetup(0, "Top", tmp_path, operations)], file_name="job"
+    )
+
+    plans = module.plan_output_files(
+        context,
+        full_settings(Constants.OperationsGroupings.PER_OPERATION, rotateAAxis=True),
+        lambda name: name,
+    )
+
+    assert [plan.bodies[0].preserve_rotation for plan in plans] == [True, True]
+    assert [plan.bodies[0].rotation_angle for plan in plans] == [None, None]
+
+
+def test_single_file_carries_the_setup_angle_to_every_operation_of_a_setup(tmp_path):
+    first = FullOperation("rough", 1)
+    second = FullOperation("finish", 2)
+    third = FullOperation("chamfer", 3)
+    setups = [
+        FullSetup(0, "Top", tmp_path, [first]),
+        FullSetup(1, "Side", tmp_path, [second, third], angle=45),
+    ]
+    context = SimpleNamespace(selected=setups, file_name="job")
+
+    plans = module.plan_output_files(
+        context,
+        full_settings(Constants.OperationsGroupings.SINGLE_FILE, rotateAAxis=True),
+        lambda name: name,
+    )
+
+    assert [body.setup_angle for body in plans[0].bodies] == [0.0, 45, 45]
+    assert [body.rotation_angle for body in plans[0].bodies] == [None, 45, None]

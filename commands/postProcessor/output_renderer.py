@@ -24,12 +24,9 @@ def render_output_files(
                     operation.write_tool_comment(output)
                 plan.header_source.write_header_end(output)
 
-            a_angle = 0.0
-            setup_angle = 0.0
+            a_angle = 0.0  # Each result file starts with its first operation at the setup angle
             for body in plan.bodies:
-                if body.rotation_angle is not None:
-                    setup_angle = body.rotation_angle
-                body.operation.ctx.setupAngle = setup_angle
+                body.operation.ctx.setupAngle = body.setup_angle
                 body.operation.ctx.aAngle = a_angle
                 body.operation.ctx.rotationAngle = body.rotation_angle
                 body.operation.ctx.preserveRotation = body.preserve_rotation
