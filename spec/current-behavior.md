@@ -1,4 +1,4 @@
-# Makera Community Post Processor Current-Behavior Specification
+# Carvera Community Post Processor Current-Behavior Specification
 
 Status: source-derived baseline for testability work  
 Scope: repository working tree as reviewed on 2026-08-31
@@ -21,7 +21,7 @@ The add-in is a second-stage post processor. It does not replace Fusion's select
 
 Source entry points:
 
-- [`Makera Community.py`](../Makera%20Community.py)
+- [`Carvera Community.py`](../Carvera%20Community.py)
 - [`commands/postProcessor/dialog/dialog.py`](../commands/postProcessor/dialog/dialog.py)
 - [`commands/postProcessor/program.py`](../commands/postProcessor/program.py)
 

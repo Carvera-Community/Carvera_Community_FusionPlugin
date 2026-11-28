@@ -50,7 +50,7 @@ def test_validate_version_explains_that_leading_v_is_not_allowed():
 
 def test_build_release_stamps_only_packaged_plugin_versions(tmp_path):
     output = tmp_path / "dist"
-    source_manifest = (ROOT / "Makera Community.manifest").read_bytes()
+    source_manifest = (ROOT / "Carvera Community.manifest").read_bytes()
     source_config = (ROOT / "config.py").read_bytes()
 
     archive = builder.build_release(
@@ -60,14 +60,14 @@ def test_build_release_stamps_only_packaged_plugin_versions(tmp_path):
         source_revision="0123456789abcdef",
     )
 
-    assert archive.name == "Makera-Community-Fusion-Plugin-v2.3.4-beta.5.zip"
+    assert archive.name == "Carvera-Community-Fusion-Plugin-v2.3.4-beta.5.zip"
     with zipfile.ZipFile(archive) as package:
         names = set(package.namelist())
         manifest = json.loads(
-            package.read("Makera Community/Makera Community.manifest")
+            package.read("Carvera Community/Carvera Community.manifest")
         )
-        config = package.read("Makera Community/config.py").decode()
-        readme = package.read("Makera Community/README.md").decode()
+        config = package.read("Carvera Community/config.py").decode()
+        readme = package.read("Carvera Community/README.md").decode()
 
     assert manifest["version"] == "2.3.4-beta.5"
     assert "PLUGIN_VERSION = '2.3.4-beta.5'" in config
@@ -78,13 +78,13 @@ def test_build_release_stamps_only_packaged_plugin_versions(tmp_path):
         "Carvera_Community_FusionPlugin/0123456789abcdef/"
         "resources/readme/installation/step1.png"
     ) in readme
-    assert "Makera Community/Makera Community.py" in names
-    assert any(name.startswith("Makera Community/commands/") for name in names)
-    assert any(name.startswith("Makera Community/lib/") for name in names)
+    assert "Carvera Community/Carvera Community.py" in names
+    assert any(name.startswith("Carvera Community/commands/") for name in names)
+    assert any(name.startswith("Carvera Community/lib/") for name in names)
     assert not any("Tests/" in name for name in names)
     assert not any("__pycache__" in name or name.endswith(".pyc") for name in names)
     assert not any(name.endswith("settings.settings") for name in names)
-    assert (ROOT / "Makera Community.manifest").read_bytes() == source_manifest
+    assert (ROOT / "Carvera Community.manifest").read_bytes() == source_manifest
     assert (ROOT / "config.py").read_bytes() == source_config
     assert 'src="resources/' in (ROOT / "README.md").read_text()
 

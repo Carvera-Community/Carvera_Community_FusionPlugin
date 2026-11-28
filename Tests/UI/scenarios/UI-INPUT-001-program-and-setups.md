@@ -3,7 +3,7 @@
 ## Preconditions
 
 - Open `Tests/Test 1.f3d` in Fusion Manufacture.
-- Reload the add-in and open the Makera Community dialog.
+- Reload the add-in and open the Carvera Community dialog.
 
 ## Steps and assertions
 
