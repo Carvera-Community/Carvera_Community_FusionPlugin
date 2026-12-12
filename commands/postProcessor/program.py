@@ -1,12 +1,12 @@
 from __future__ import annotations
 from pathlib import Path
-from typing import Any, Protocol, TYPE_CHECKING
+from typing import Any, Callable, Protocol, TYPE_CHECKING
 
 from .strings import Strings
 from .attributes import Attributes
 
 from .parameters import Parameters
-from .program_workflow import render_program_output
+from .program_workflow import confirm_single_file_overwrite, render_program_output
 
 if TYPE_CHECKING:
     from .setups.setups_context import SetupsContext
@@ -152,7 +152,11 @@ class Program():
         # Restore the output folder in the NC Program parameters
         self.set_output_folder(oldOutputFolder)
 
-    def write_output(self, ctx: "SetupsContext"):
+    def write_output(
+        self,
+        ctx: "SetupsContext",
+        confirm_overwrite: Callable[[Path], bool] | None = None,
+    ):
         """Write the final G-code files from the results of the post processing."""
         initialPath = self.get_output_folder()
         initialFileName = self.file_name
@@ -164,6 +168,7 @@ class Program():
                 initialPath,
                 initialFileName,
                 self.file_extension,
+                confirm_overwrite,
             )
         finally:
             self.set_output_folder(initialPath)
@@ -171,6 +176,20 @@ class Program():
                 self.parameters.set(Parameters.FILE_NAME, initialFileName)
             if programName is not None:
                 self.parameters.set(Parameters.NAME, programName)
+
+    def confirm_output_before_processing(
+        self,
+        ctx: "SetupsContext",
+        confirm_overwrite: Callable[[Path], bool] | None = None,
+    ) -> bool:
+        """Confirm a single known output collision before generating G-code."""
+        return confirm_single_file_overwrite(
+            ctx,
+            self.get_output_folder(),
+            self.file_name,
+            self.file_extension,
+            confirm_overwrite,
+        )
 
     def disable_open_in_editor(self):
         """Convenience method for disabling "Open in Editor" option"""

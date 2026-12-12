@@ -41,7 +41,7 @@ def test_render_program_output_prepares_plans_and_renders(tmp_path, monkeypatch)
     monkeypatch.setattr(
         workflow,
         "render_output_files",
-        lambda plans, overwrite: rendered.append((plans, overwrite)),
+        lambda plans, overwrite, confirm: rendered.append((plans, overwrite, confirm)),
     )
 
     workflow.render_program_output(context, tmp_path, "job", ".nc")
@@ -51,7 +51,7 @@ def test_render_program_output_prepares_plans_and_renders(tmp_path, monkeypatch)
         ("path", tmp_path),
         ("name", "job"),
     ]
-    assert rendered == [(('plan',), True)]
+    assert rendered == [(('plan',), True, None)]
 
 
 def test_render_program_output_stops_when_folder_preparation_fails(
@@ -67,3 +67,38 @@ def test_render_program_output_stops_when_folder_preparation_fails(
     with pytest.raises(PermissionError, match="protected"):
         workflow.render_program_output(context, tmp_path, "job", ".nc")
     assert context.events == []
+
+
+def test_single_file_collision_can_stop_before_rendering(tmp_path):
+    context = make_context()
+    context.processingSettings.overwriteFiles = False
+    output = tmp_path / "job.nc"
+    output.write_text("existing")
+    prompted = []
+
+    should_process = workflow.confirm_single_file_overwrite(
+        context,
+        tmp_path,
+        "job",
+        ".nc",
+        lambda path: prompted.append(path) or False,
+    )
+
+    assert not should_process
+    assert prompted == [output]
+    assert output.read_text() == "existing"
+
+
+def test_single_file_preflight_continues_without_collision(tmp_path):
+    context = make_context()
+    context.processingSettings.overwriteFiles = False
+
+    should_process = workflow.confirm_single_file_overwrite(
+        context,
+        tmp_path,
+        "job",
+        ".nc",
+        lambda _path: pytest.fail("confirmation should not be requested"),
+    )
+
+    assert should_process

@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Callable, Iterable, Protocol
 
@@ -31,6 +31,7 @@ class PlannedBody:
     rotation_angle: float | None
     preserve_rotation: bool
     is_final: bool
+    setup_angle: float = 0.0  # Machine A angle the operation's setup is cut at
 
 
 def plan_result_files(
@@ -203,11 +204,9 @@ def _ensure_unique_paths(plans: tuple[ResultFilePlan, ...]) -> tuple[ResultFileP
 def _complete_plan(membership, path, header_source, comments, bodies, tail_source):
     source_bodies = tuple(bodies[operation] for operation in membership.operations)
     planned_bodies = tuple(
-        PlannedBody(
-            body.operation,
-            body.rotation_angle,
-            body.preserve_rotation,
-            index == len(source_bodies) - 1,
+        replace(
+            _file_start_body(body) if index == 0 else body,
+            is_final=index == len(source_bodies) - 1,
         )
         for index, body in enumerate(source_bodies)
     )
@@ -223,10 +222,21 @@ def _complete_plan(membership, path, header_source, comments, bodies, tail_sourc
     )
 
 
+def _file_start_body(body):
+    """A result file can run on its own, so its first operation must bring A to the setup angle itself."""
+    if body.rotation_angle is not None:
+        return body
+    if body.setup_angle == 0.0:
+        # Keep the operation's own native G0 A0.
+        return replace(body, preserve_rotation=True)
+    return replace(body, rotation_angle=body.setup_angle, preserve_rotation=False)
+
+
 def _plan_rotations(setups, rotate_a_axis):
     result = []
     first_setup = None
     current_rotation = None
+    setup_angle = 0.0
     for setup in setups:
         rotation_angle = None
         preserve_rotation = True
@@ -236,6 +246,7 @@ def _plan_rotations(setups, rotate_a_axis):
             if not preserve_rotation:
                 current_rotation = angle
                 rotation_angle = angle
+            setup_angle = angle
         operations = tuple(op for op in setup.ctx.operations if op.has_body)
         for index, operation in enumerate(operations):
             result.append(PlannedBody(
@@ -243,6 +254,7 @@ def _plan_rotations(setups, rotate_a_axis):
                 rotation_angle if index == 0 else None,
                 preserve_rotation if index == 0 else False,
                 False,
+                setup_angle,
             ))
         if first_setup is None:
             first_setup = setup

@@ -154,7 +154,9 @@
 
       "Overwrite existing files": "Overwrite existing files",
       "TOOLTIP: Overwrite existing files": "Allow overwriting existing files",
-      "TOOLTIP TEXT: Overwrite existing files": "To allow overwriting already existing files this setting should be selected. Otherwise the plugin will stop the output when the first existing file is found.",
+      "TOOLTIP TEXT: Overwrite existing files": "Allow all existing output files to be overwritten without confirmation. Otherwise you will be asked about each existing file.",
+      "File already exists": "File already exists",
+      "The file already exists:<p>{path}<p>Do you want to overwrite it?": "The file already exists:<p>{path}<p>Do you want to overwrite it?",
 
       "Select Output Folder": "Select Output Folder"
     },

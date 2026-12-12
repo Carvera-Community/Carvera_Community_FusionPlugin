@@ -174,7 +174,9 @@
 
       "Overwrite existing files": "Skriv över befintliga filer",
       "TOOLTIP: Overwrite existing files": "Tillåt överskrivning av befintliga filer",
-      "TOOLTIP TEXT: Overwrite existing files": "Tillåt överskrivning av redan befintliga filer. Om detta inte är valt avbryts genereringen när första existerande fil påträffas.",
+      "TOOLTIP TEXT: Overwrite existing files": "Tillåt att alla befintliga utdatafiler skrivs över utan bekräftelse. Annars får du en fråga för varje befintlig fil.",
+      "File already exists": "Filen finns redan",
+      "The file already exists:<p>{path}<p>Do you want to overwrite it?": "Filen finns redan:<p>{path}<p>Vill du skriva över den?",
 
       "Select Output Folder": "Välj utmatningsmapp"
     },
