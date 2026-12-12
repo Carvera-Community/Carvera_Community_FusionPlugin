@@ -145,7 +145,7 @@ def test_write_body_retracts_and_rotates_back_when_a_axis_is_not_at_setup_angle(
         "T1 M6\n"
         "(Rotating a-axis between setups)\n"
         "G90 G53 G0 Z-3 Y-100\n"
-        "G90 G54 G0 A55.714\n"
+        "G90 G0 A55.714\n"
         "G1 X10\n"
     )
 
@@ -221,7 +221,7 @@ def test_write_body_rotates_back_just_outside_the_whole_turn_tolerance(tmp_path)
         aAngle=359.998,
     )
 
-    assert "G90 G54 G0 A0\n" in output
+    assert "G90 G0 A0\n" in output
 
 
 @pytest.mark.parametrize(
@@ -283,7 +283,7 @@ def test_write_body_shifts_later_rotation_in_operation_of_a_rotated_setup(tmp_pa
         "T1 M6\n"
         "(Rotating a-axis between setups)\n"
         "G90 G53 G0 Z-3 Y-100\n"
-        "G90 G54 G0 A55.714\n"
+        "G90 G0 A55.714\n"
         "G1 X1\nG0 A235.714\nG1 X2\nG0 A55.714\nG1 X3\n"
     )
 
@@ -330,7 +330,7 @@ def test_write_body_shifts_asymmetric_pattern_angles_in_rotated_setup(tmp_path):
         "T1 M6\n"
         "(Rotating a-axis between setups)\n"
         "G90 G53 G0 Z-3 Y-100\n"
-        "G90 G54 G0 A55.714\n"
+        "G90 G0 A55.714\n"
         "G1 X1\nG0 A85.714\nG1 X2\nG0 A155.714\nG1 X3\nG0 A305.714\nG1 X4\n"
     )
     assert context.aAngle == 250.0
@@ -351,7 +351,7 @@ def test_write_body_resets_to_setup_angle_after_asymmetric_pattern_in_rotated_se
         "T2 M6\n"
         "(Rotating a-axis between setups)\n"
         "G90 G53 G0 Z-3 Y-100\n"
-        "G90 G54 G0 A55.714\n"
+        "G90 G0 A55.714\n"
         "G1 X10\n"
     )
 
@@ -372,7 +372,7 @@ def test_write_body_replaces_rotation_with_safe_retraction(tmp_path):
         "T1 M6\n"
         "(Rotating a-axis between setups)\n"
         "G90 G53 G0 Z-3 Y-75\n"
-        "G90 G54 G0 A45\n"
+        "G90 G0 A45\n"
         "G1 X10\n"
     )
 
@@ -392,7 +392,7 @@ def test_write_body_can_rotate_without_y_retraction(tmp_path):
     assert output == (
         "(Rotating a-axis between setups)\n"
         "G90 G53 G0 Z-3\n"
-        "G90 G54 G0 A-12.5\n"
+        "G90 G0 A-12.5\n"
     )
 
 
