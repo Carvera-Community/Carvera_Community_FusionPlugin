@@ -157,6 +157,8 @@
       "TOOLTIP TEXT: Overwrite existing files": "Allow all existing output files to be overwritten without confirmation. Otherwise you will be asked about each existing file.",
       "File already exists": "File already exists",
       "The file already exists:<p>{path}<p>Do you want to overwrite it?": "The file already exists:<p>{path}<p>Do you want to overwrite it?",
+      "Probing in a rotated job": "Probing in a rotated job",
+      "The setups are rotated around the A axis and share one Work Coordinate System, whose origin must stay on the A axis. These probe operations can move it:<p>{operations}<p>A probe that sets Y or Z moves the origin off the A axis, and every rotated setup will be cut in the wrong place. Probing X is safe.<p>Do NOT use the result from this plug-in unless you have personally verified that the result can be used.": "The setups are rotated around the A axis and share one Work Coordinate System, whose origin must stay on the A axis. These probe operations can move it:<p>{operations}<p>A probe that sets Y or Z moves the origin off the A axis, and every rotated setup will be cut in the wrong place. Probing X is safe.<p>Do NOT use the result from this plug-in unless you have personally verified that the result can be used.",
 
       "Select Output Folder": "Select Output Folder"
     },

@@ -23,11 +23,12 @@ class ComparableAxis:
 
 
 class FakeSetup:
-    def __init__(self, name, origin, axis, angle=0):
+    def __init__(self, name, origin, axis, angle=0, probes=()):
         self.name = name
         self.origin = ComparablePoint(origin)
         self.x_normal = ComparableAxis(axis)
         self.angle = angle
+        self.probe_operation_names = list(probes)
 
     def rotation_relative_to_degrees(self, other):
         return other.angle
@@ -79,3 +80,29 @@ def test_rotation_not_required_for_single_setup():
     context = SimpleNamespace(selected=[FakeSetup("Only", 0, "X")])
 
     assert setups_module.a_axis_rotation_required(context) == (False, [])
+
+
+def test_probe_operations_reported_when_setups_rotate(monkeypatch):
+    monkeypatch.setattr(setups_module, "_log", lambda message: None)
+    context = SimpleNamespace(
+        selected=[
+            FakeSetup("First", 0, "X", probes=["Probe WCS"]),
+            FakeSetup("Rotated", 0, "X", angle=90, probes=["Probe Z"]),
+        ]
+    )
+
+    assert setups_module.probe_operations_in_rotated_job(context) == [
+        ("First", "Probe WCS"),
+        ("Rotated", "Probe Z"),
+    ]
+
+
+def test_probe_operations_not_reported_without_rotation():
+    context = SimpleNamespace(
+        selected=[
+            FakeSetup("First", 0, "X", probes=["Probe WCS"]),
+            FakeSetup("Second", 0, "X", probes=["Probe Z"]),
+        ]
+    )
+
+    assert setups_module.probe_operations_in_rotated_job(context) == []

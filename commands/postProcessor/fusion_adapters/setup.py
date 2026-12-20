@@ -1,7 +1,7 @@
 from adsk import cam
 from adsk.core import Point3D, Vector3D
 
-from ..operations.operation_source import OperationSource
+from ..operations.operation_source import PROBE_STRATEGIES, OperationSource
 from ..setups.setup_source import SetupSource, raw_setup
 from ....lib.fusionParameters.cast_cam_param import castCAMParam
 
@@ -55,4 +55,5 @@ class FusionSetupAdapter:
                 if tool is not None
                 else None
             ),
+            isProbe=operation.strategy in PROBE_STRATEGIES,
         )

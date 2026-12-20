@@ -231,3 +231,16 @@ def test_output_path_and_extension_are_forwarded(tmp_path):
     assert output.is_dir()
     assert setup.ctx.operations.path == output
     assert setup.ctx.operations.extension == ".nc"
+
+
+def test_probe_operation_names_lists_unsuppressed_probe_operations():
+    source = source_setup()
+    source.allOperations = [
+        SimpleNamespace(is_operation=True, name="Probe WCS", isProbe=True, isSuppressed=False),
+        SimpleNamespace(is_operation=True, name="Pocket", isProbe=False, isSuppressed=False),
+        SimpleNamespace(is_operation=True, name="Old probe", isProbe=True, isSuppressed=True),
+        SimpleNamespace(is_operation=False),
+    ]
+    setup = make_setup(source)
+
+    assert setup.probe_operation_names == ["Probe WCS"]

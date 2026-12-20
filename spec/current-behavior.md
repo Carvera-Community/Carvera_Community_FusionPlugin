@@ -46,6 +46,7 @@ Source entry points:
 - **MCB-015 — Source-observed:** The Process action shall require a current NC Program, a machine, at least one selected setup, no selected setup error, and either machine A-axis support or no required setup rotation.
 - **MCB-016 — Source-observed:** Misaligned selected WCS origins or X axes shall produce a warning and allow the user to cancel. Proceeding after the warning remains possible.
 - **MCB-017 — Source-observed:** Required A-axis rotation on a machine reported without A-axis support shall produce a warning and allow the user to cancel.
+- **MCB-018 — Source-observed working tree:** When selected setups require A-axis rotation, unsuppressed Probe WCS and Probe Geometry operations in the selected setups shall produce a warning naming them and allow the user to cancel. A probe that writes Y or Z moves the shared WCS origin off the A axis.
 
 ## 4. Internal operation groups
 
@@ -224,6 +225,7 @@ Sources:
 - **MCB-124 — Source-observed:** A `G1 (Rapid movement end)` line is inserted after the detected rapid segment.
 - **MCB-125 — Confirmed intent:** Rapid analysis and rewriting shall remain streaming with memory proportional to bounded analysis metadata, not total file size.
 - **MCB-126 — Source-observed working tree:** `RapidsParser` is a compatibility facade over the focused rapid-move scanner, tokenizer, analysis, and model modules.
+- **MCB-127 — Source-observed working tree:** Rapid analysis shall be skipped for internal operation groups that contain a Probe WCS or Probe Geometry operation. Probing cycles use relative moves, `G38.x` touches and probe macros whose X/Y/Z words are not positions.
 
 ## 11. Settings and persistence
 

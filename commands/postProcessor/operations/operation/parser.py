@@ -138,7 +138,9 @@ def parse_file(ctx: OperationContext, settings: ParserSettings | None = None):
                     return True # File analysis complete
         return False
 
-    if settings.restoreRapidMoves:
+    # Probing cycles mix relative moves, G38 touches and probe macros with X/Y/Z
+    # words that aren't positions, which the rapid analysis can't follow.
+    if settings.restoreRapidMoves and not ctx.isProbe:
         ctx.rapidsAnalysis = {seg["startLine"]: { 
             "endLine": seg["endLine"], 
             "startHasFeed": seg["startHasFeed"]}

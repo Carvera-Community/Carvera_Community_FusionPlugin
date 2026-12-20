@@ -90,3 +90,21 @@ def test_parse_file_restores_qualifying_rapid_move(tmp_path):
     assert context.rapidsAnalysis == {
         4: {"endLine": 6, "startHasFeed": True},
     }
+
+
+def test_parse_file_skips_rapid_analysis_for_probe_operations(tmp_path):
+    path = tmp_path / "operation.nc"
+    path.write_text("G21\nT1 M6\nG1 Z0\nG1 Z5 F100\nX30\nZ0\nM30\n", encoding="utf-8")
+    context = OperationContext(0)
+    context.name = "Probe"
+    context.tempFilePath = path
+    context.isProbe = True
+
+    parse_file(
+        context,
+        parser_settings(restoreRapidMoves=True, rapidMovesMinimumDistance=25),
+    )
+
+    assert context.rapidsAnalysis is None
+    assert context.bodyStartLine == 1
+    assert context.tailStartLine == 6

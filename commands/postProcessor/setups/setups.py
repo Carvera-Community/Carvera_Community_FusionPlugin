@@ -34,3 +34,17 @@ def a_axis_rotation_required(ctx: SetupsContext) -> tuple[bool, list[tuple[str, 
                 needsRotation.append((setup.name, signed_angle))
                 _log(f"Setups: WCS needs rotation: {signed_angle} degrees difference.")
     return (len(needsRotation) != 0, needsRotation)
+
+def probe_operations_in_rotated_job(ctx: SetupsContext) -> list[tuple[str, str]]:
+    """Probe operations in a job that rotates A between setups, as (setup, operation) names.
+
+    Every setup shares one WCS whose origin must stay on the A axis. A probe that writes Y or
+    Z moves the origin off the axis for every rotated setup.
+    """
+    if not a_axis_rotation_required(ctx)[0]:
+        return []
+    return [
+        (setup.name, operationName)
+        for setup in ctx.selected
+        for operationName in setup.probe_operation_names
+    ]

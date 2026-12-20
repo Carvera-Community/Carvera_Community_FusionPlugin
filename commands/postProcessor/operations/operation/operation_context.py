@@ -28,6 +28,7 @@ class OperationContext:
     setupAngle: float = 0.0  # Machine A angle of the current setup
     aAngle: float = 0.0  # A position in the generated moves' own frame (0 = setup angle), carried between operations
     rapidsAnalysis: dict[int, dict[str, Any]] | None = None
+    isProbe: bool = False  # Group holds a Probe WCS or Probe Geometry operation
     shrinkLine: int = -1
     isLastOp: bool = False
     processingSettings: "ProcessingSettings | None" = None

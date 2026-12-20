@@ -25,13 +25,14 @@ class FakeFusionAdapter:
         return 255
 
 
-def source(name, tool_number=None, suppressed=False):
+def source(name, tool_number=None, suppressed=False, probe=False):
     return SimpleNamespace(
         name=name,
         toolNumber=tool_number,
         isSuppressed=suppressed,
         hasToolpath=tool_number is not None,
         tool=SimpleNamespace(number=tool_number),
+        isProbe=probe,
     )
 
 
@@ -107,3 +108,12 @@ def test_parse_records_first_tail_operation(tmp_path):
 
     assert calls == [(tmp_path, program), (tmp_path, program)]
     assert operations.ctx.operation_with_tail is operations[0]
+
+
+def test_operations_marks_groups_holding_a_probe_operation():
+    operations = make_operations(
+        [source("Rough", 1), source("Probe WCS", 999990, probe=True), source("Manual"), source("Finish", 2)]
+    )
+
+    assert [operation.name for operation in operations] == ["Rough", "Probe WCS-Manual", "Finish"]
+    assert [operation.ctx.isProbe for operation in operations] == [False, True, False]
