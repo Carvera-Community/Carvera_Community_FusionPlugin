@@ -2,6 +2,10 @@ from dataclasses import dataclass
 from typing import Any
 
 
+# Fusion strategies of Probe WCS and Probe Geometry operations
+PROBE_STRATEGIES = ("probe", "probe_geometry")
+
+
 @dataclass(frozen=True)
 class OperationSource:
     raw: Any
@@ -10,6 +14,7 @@ class OperationSource:
     hasToolpath: bool
     tool: Any | None
     toolNumber: int | None
+    isProbe: bool = False
 
 
 def raw_operation(source: Any) -> Any:

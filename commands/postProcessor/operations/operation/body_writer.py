@@ -99,7 +99,7 @@ def write_body(
             ctx.write_line(fileHandle, "G90 G53 G0 Z-3 Y{yRetraction}".format(yRetraction = settings.yRetractionCoordinate))
         else:
             ctx.write_line(fileHandle, "G90 G53 G0 Z-3")
-        ctx.write_line(fileHandle, f"G90 G54 G0 A{format_angle(angle)}")
+        ctx.write_line(fileHandle, f"G90 G0 A{format_angle(angle)}")
         ctx.aAngle = 0.0 # The generated moves treat the setup angle as A0
 
     def _handle_rotation() -> bool:

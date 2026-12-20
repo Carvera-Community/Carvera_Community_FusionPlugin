@@ -21,3 +21,7 @@ def test_legacy_sources_remain_valid_runtime_identities():
     source = SimpleNamespace(name="Pocket")
 
     assert raw_operation(source) is source
+
+
+def test_snapshot_is_not_a_probe_by_default():
+    assert not OperationSource(object(), "Pocket", False, True, object(), 7).isProbe

@@ -89,6 +89,17 @@ class Setup():
         return self.ctx.setup.machine is not None
 
     @property
+    def probe_operation_names(self) -> list[str]:
+        """Names of the setup's unsuppressed Probe WCS and Probe Geometry operations."""
+        return [
+            operation.name
+            for candidate in self.ctx.setup.allOperations
+            if (operation := self._fusionAdapter.cast_operation(candidate)) is not None
+            and operation.isProbe
+            and not operation.isSuppressed
+        ]
+
+    @property
     def tools(self) -> list[Any]:
         return self.ctx.operations.tools if self.ctx.operations is not None else []
 

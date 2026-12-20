@@ -177,6 +177,8 @@
       "TOOLTIP TEXT: Overwrite existing files": "Tillåt att alla befintliga utdatafiler skrivs över utan bekräftelse. Annars får du en fråga för varje befintlig fil.",
       "File already exists": "Filen finns redan",
       "The file already exists:<p>{path}<p>Do you want to overwrite it?": "Filen finns redan:<p>{path}<p>Vill du skriva över den?",
+      "Probing in a rotated job": "Probning i ett roterat jobb",
+      "The setups are rotated around the A axis and share one Work Coordinate System, whose origin must stay on the A axis. These probe operations can move it:<p>{operations}<p>A probe that sets Y or Z moves the origin off the A axis, and every rotated setup will be cut in the wrong place. Probing X is safe.<p>Do NOT use the result from this plug-in unless you have personally verified that the result can be used.": "Setups roteras runt A-axeln och delar ett arbetskoordinatsystem (WCS), vars origo måste ligga på A-axeln. Dessa probningsoperationer kan flytta det:<p>{operations}<p>En probning som sätter Y eller Z flyttar origo från A-axeln, och varje roterad setup bearbetas på fel ställe. Probning i X är säker.<p>Använd INTE resultatet från detta tillägg om du inte själv har kontrollerat att det kan användas.",
 
       "Select Output Folder": "Välj utmatningsmapp"
     },

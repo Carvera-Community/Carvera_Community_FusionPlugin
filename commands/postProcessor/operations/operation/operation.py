@@ -49,6 +49,8 @@ class Operation():
 
     def append(self, operation: Any, index, hasTool: bool):
         self._operationsDict[index] = operation
+        if operation.isProbe:
+            self.ctx.isProbe = True
         if hasTool:
             self.ctx.subOperationIndexWithTool = index
 

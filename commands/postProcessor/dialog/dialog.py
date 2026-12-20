@@ -21,7 +21,8 @@ import os
 
 from ..setups.setups import (
     a_axis_rotation_required,
-    get_wcs_alignment_issues
+    get_wcs_alignment_issues,
+    probe_operations_in_rotated_job,
 )
 from ..programs import Programs
 from ..settings.settings import Settings
@@ -36,6 +37,7 @@ from ..setups.setups_context import SetupsContext
 from .layout.layout import PostDialogLayout
 from .event_registry import EventRegistry
 from .overwrite_confirmation import create_overwrite_confirmation
+from .probe_warning import confirm_probing_in_rotated_job
 from .state import can_process
 
 class PostDialog(PostDialogLayout):
@@ -257,6 +259,11 @@ class PostDialog(PostDialogLayout):
                 if res != DialogResults.DialogOK:
                     Utils.log('PostDialog: User cancelled operation due to unsupported A axis rotation.', LogLevels.InfoLogLevel)
                     return
+
+        probeOperations = probe_operations_in_rotated_job(cls._ctx)
+        if probeOperations and not confirm_probing_in_rotated_job(ui, probeOperations):
+            Utils.log(f'PostDialog: User cancelled operation due to probing in a rotated job: {probeOperations}', LogLevels.InfoLogLevel)
+            return
 
         try:
             # Create a temporary folder to prepare all files in
